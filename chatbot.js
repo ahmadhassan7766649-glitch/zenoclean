@@ -120,6 +120,7 @@
       body: JSON.stringify({ messages: history }),
     })
       .then(function (r) {
+        if (r.status === 429) throw new Error("rate");
         if (!r.ok) throw new Error("bad status");
         return r.json();
       })
@@ -131,9 +132,11 @@
         history.push({ role: "assistant", content: clean || reply });
         if (m) addWhatsApp(m[1].trim());
       })
-      .catch(function () {
+      .catch(function (err) {
         typing.textContent =
-          "Maazrat, abhi masla aa gaya. Aap seedha WhatsApp par rabta kar sakte hain.";
+          err && err.message === "rate"
+            ? "Bohat zyada messages ho gaye. Thori dair baad dobara try karein, ya seedha WhatsApp par rabta karein."
+            : "Maazrat, abhi masla aa gaya. Aap seedha WhatsApp par rabta kar sakte hain.";
         addWhatsApp("");
         history.pop();
       })

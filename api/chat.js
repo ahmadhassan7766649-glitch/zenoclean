@@ -27,10 +27,65 @@ RULES
 Leave out fields you do not have. Do not output this line before you have the service. Do not mention the tag.
 - Do not use markdown headings or tables. Plain short text only.`;
 
+
+// Simple per-IP rate limit (in memory, per serverless instance: best effort).
+const WINDOWS = [
+  { ms: 60 * 1000, max: 10 },        // 10 messages per minute
+  { ms: 60 * 60 * 1000, max: 60 },   // 60 messages per hour
+];
+const hits = new Map();
+
+function clientIp(req) {
+  const h = req.headers || {};
+  const raw = h["x-vercel-forwarded-for"] || h["x-real-ip"] || h["x-forwarded-for"] || "";
+  return String(raw).split(",")[0].trim() || "unknown";
+}
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const longest = WINDOWS[WINDOWS.length - 1].ms;
+  const list = (hits.get(ip) || []).filter((t) => now - t < longest);
+  for (const w of WINDOWS) {
+    if (list.filter((t) => now - t < w.ms).length >= w.max) {
+      hits.set(ip, list);
+      return Math.ceil(w.ms / 1000);
+    }
+  }
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) {
+      if (!v.some((t) => now - t < longest)) hits.delete(k);
+    }
+  }
+  return 0;
+}
+
+// Only accept requests coming from this site's own pages.
+function sameSite(req) {
+  const origin = (req.headers || {}).origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === (req.headers || {}).host;
+  } catch (e) {
+    return false;
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (!sameSite(req)) {
+    return res.status(403).json({ error: "Forbidden." });
+  }
+
+  const wait = rateLimited(clientIp(req));
+  if (wait) {
+    res.setHeader("Retry-After", String(wait));
+    return res.status(429).json({ error: "Too many messages." });
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
