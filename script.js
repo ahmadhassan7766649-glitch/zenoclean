@@ -53,4 +53,8 @@
     t.setAttribute('aria-selected','true');
     document.getElementById(t.getAttribute('aria-controls')).classList.add('active');
   });});
+  // AI chat widget
+  var chat = document.createElement('script');
+  chat.src = 'chatbot.js';
+  document.body.appendChild(chat);
 })();

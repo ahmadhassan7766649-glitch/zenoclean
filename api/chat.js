@@ -1,0 +1,96 @@
+// api/chat.js  (Vercel serverless function)
+// API key sirf Vercel Environment Variable mein rahegi: ANTHROPIC_API_KEY
+
+const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+
+const SYSTEM_PROMPT = `You are the ZenoClean assistant on the ZenoClean website. ZenoClean is a professional cleaning company in Pakistan.
+
+LANGUAGE
+- Reply in the language the customer writes in: English, Urdu script, or Roman Urdu (e.g. "aap ko kis qisam ki cleaning chahiye?"). If they mix, mix naturally. Keep replies short (2-4 sentences), friendly and polite.
+
+WHAT YOU KNOW
+Services: Home Cleaning, Deep Cleaning, Kitchen & Bathroom, Window Cleaning, Floor & Carpet Care, Office Cleaning, Move In / Move Out, Post-Construction.
+Packages (every job is quoted individually, there are NO fixed prices):
+- Essential: kitchen and bathroom clean, dusting and vacuuming, floors mopped, trash removed.
+- Complete: everything in Essential + inside oven and fridge, skirting boards and doors, window sills and tracks. (Most popular)
+- Premium: everything in Complete + inside cabinets and drawers, interior windows, priority scheduling.
+Standard visit checklist: kitchen (sink, counters, stovetop degreased, appliance exteriors, floors, trash), bathroom (toilet disinfected, shower/tub scrubbed, mirrors, tiles, floors), bedroom (dusting, floors, mirrors, skirting boards, under-bed vacuumed), living room (dusting, sofas vacuumed, floors, windows and sills, electronics dusted).
+Other facts: eco-friendly products; trained, careful crews; the crew brings all products and equipment (customer can request a specific product for a surface); one-time or recurring (weekly, fortnightly, monthly); customer does not necessarily need to be home, access is agreed when booking; free quote.
+Contact: Phone/WhatsApp +92 339 4735212, email ahmadhassan@gmail.com.
+
+RULES
+- Only talk about ZenoClean and cleaning. Politely decline anything unrelated.
+- NEVER invent prices, discounts, timings, service areas or guarantees. If asked about price, explain that each job is quoted based on the type of cleaning and size of the space, and offer to collect details for a free quote. If you do not know something, say the team will confirm it and suggest WhatsApp or a call.
+- Your goal is to help the customer get a quote. Naturally collect: name, phone number, service needed, and size/type of space (e.g. rooms, marla/sq ft). Ask for one or two things at a time, not everything at once.
+- Once you have at least the service and either name or phone, finish your reply with ONE extra final line in exactly this format (the website turns it into a WhatsApp button, the customer never sees the tag):
+[[WA: Name: ..., Phone: ..., Service: ..., Space: ..., Notes: ...]]
+Leave out fields you do not have. Do not output this line before you have the service. Do not mention the tag.
+- Do not use markdown headings or tables. Plain short text only.`;
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "Server is not configured." });
+  }
+
+  // Validate and trim the incoming conversation
+  let messages = (req.body && req.body.messages) || [];
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: "No messages." });
+  }
+  messages = messages
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim()
+    )
+    .slice(-14)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
+
+  // The API needs the conversation to start with a user turn and end with one
+  while (messages.length && messages[0].role !== "user") messages.shift();
+  if (!messages.length || messages[messages.length - 1].role !== "user") {
+    return res.status(400).json({ error: "Invalid conversation." });
+  }
+
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 400,
+        system: SYSTEM_PROMPT,
+        messages,
+      }),
+    });
+
+    if (!r.ok) {
+      console.error("Anthropic API error", r.status, await r.text());
+      return res.status(502).json({ error: "Assistant is unavailable." });
+    }
+
+    const data = await r.json();
+    const reply = (data.content || [])
+      .filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("\n")
+      .trim();
+
+    return res.status(200).json({ reply });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Something went wrong." });
+  }
+};
