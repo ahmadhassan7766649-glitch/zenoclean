@@ -5,19 +5,34 @@
 // To force a model, set GEMINI_MODEL in Vercel.
 const MODELS = [process.env.GEMINI_MODEL, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"].filter(Boolean);
 
+// Statuses that mean "this model is unavailable or busy right now": try the next model.
+const RETRY_STATUS = new Set([404, 429, 500, 503]);
+
+async function callModel(apiKey, model, payload) {
+  return fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(9000),
+    }
+  );
+}
+
 async function generate(apiKey, payload) {
   let last;
-  for (const model of MODELS) {
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
-        body: JSON.stringify(payload),
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass === 1) await new Promise((ok) => setTimeout(ok, 900));
+    for (const model of MODELS) {
+      try {
+        const r = await callModel(apiKey, model, payload);
+        if (!RETRY_STATUS.has(r.status)) return { r, model };
+        last = { r, model };
+      } catch (e) {
+        last = last || { r: { ok: false, status: 504, text: async () => "timeout" }, model };
       }
-    );
-    if (r.status !== 404) return { r, model };
-    last = { r, model };
+    }
   }
   return last;
 }
