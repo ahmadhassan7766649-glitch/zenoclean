@@ -73,6 +73,31 @@ function sameSite(req) {
 }
 
 module.exports = async (req, res) => {
+  // Diagnostic: open /api/chat?test=1 in the browser to see if the Gemini key works.
+  if (req.method === "GET" && req.query && req.query.test) {
+    const wait = rateLimited(clientIp(req));
+    if (wait) return res.status(429).json({ error: "Too many requests." });
+    const key = process.env.GEMINI_API_KEY;
+    const out = { keySet: !!key, keyLooksRight: !!key && /^AIza/.test(key.trim()), model: MODEL };
+    if (!key) return res.status(200).json(out);
+    try {
+      const r = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(MODEL) + ":generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key.trim() },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Say hi" }] }], generationConfig: { maxOutputTokens: 20 } }),
+        }
+      );
+      out.geminiStatus = r.status;
+      const t = await r.text();
+      out.geminiReply = r.ok ? "OK" : t.slice(0, 400);
+    } catch (e) {
+      out.geminiStatus = "network error";
+    }
+    return res.status(200).json(out);
+  }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
@@ -122,7 +147,7 @@ module.exports = async (req, res) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
+          "x-goog-api-key": apiKey.trim(),
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
