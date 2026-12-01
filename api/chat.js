@@ -1,7 +1,26 @@
 // api/chat.js  (Vercel serverless function)
 // API key sirf Vercel Environment Variable mein rahegi: GEMINI_API_KEY (Google AI Studio, free tier)
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+// Models are tried in order; if one is not available (404) the next one is used.
+// To force a model, set GEMINI_MODEL in Vercel.
+const MODELS = [process.env.GEMINI_MODEL, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"].filter(Boolean);
+
+async function generate(apiKey, payload) {
+  let last;
+  for (const model of MODELS) {
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (r.status !== 404) return { r, model };
+    last = { r, model };
+  }
+  return last;
+}
 
 const SYSTEM_PROMPT = `You are the ZenoClean assistant on the ZenoClean website. ZenoClean is a professional cleaning company in Pakistan.
 
@@ -94,20 +113,16 @@ module.exports = async (req, res) => {
     const wait = rateLimited(clientIp(req));
     if (wait) return res.status(429).json({ error: "Too many requests." });
     const key = process.env.GEMINI_API_KEY;
-    const out = { keySet: !!key, keyLooksRight: !!key && /^AIza/.test(key.trim()), model: MODEL };
+    const out = { keySet: !!key, models: MODELS };
     if (!key) return res.status(200).json(out);
     try {
-      const r = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(MODEL) + ":generateContent",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key.trim() },
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Say hi" }] }], generationConfig: { maxOutputTokens: 20 } }),
-        }
-      );
+      const { r, model } = await generate(key, {
+        contents: [{ role: "user", parts: [{ text: "Say hi" }] }],
+        generationConfig: { maxOutputTokens: 200 },
+      });
+      out.modelUsed = model;
       out.geminiStatus = r.status;
-      const t = await r.text();
-      out.geminiReply = r.ok ? "OK" : t.slice(0, 400);
+      out.geminiReply = r.ok ? "OK" : (await r.text()).slice(0, 400);
     } catch (e) {
       out.geminiStatus = "network error";
     }
@@ -157,27 +172,17 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(MODEL) + ":generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey.trim(),
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: messages.map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }],
-          })),
-          generationConfig: { maxOutputTokens: 600 },
-        }),
-      }
-    );
+    const { r, model } = await generate(apiKey, {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: messages.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+      })),
+      generationConfig: { maxOutputTokens: 1024 },
+    });
 
     if (!r.ok) {
-      console.error("Gemini API error", r.status, await r.text());
+      console.error("Gemini API error", model, r.status, await r.text());
       return res.status(502).json({ error: "Assistant is unavailable." });
     }
 
