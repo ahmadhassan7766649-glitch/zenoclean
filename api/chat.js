@@ -1,7 +1,7 @@
 // api/chat.js  (Vercel serverless function)
-// API key sirf Vercel Environment Variable mein rahegi: ANTHROPIC_API_KEY
+// API key sirf Vercel Environment Variable mein rahegi: GEMINI_API_KEY (Google AI Studio, free tier)
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 
 const SYSTEM_PROMPT = `You are the ZenoClean assistant on the ZenoClean website. ZenoClean is a professional cleaning company in Pakistan.
 
@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: "Too many messages." });
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(500).json({ error: "Server is not configured." });
   }
@@ -116,30 +116,35 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 400,
-        system: SYSTEM_PROMPT,
-        messages,
-      }),
-    });
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(MODEL) + ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: messages.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          })),
+          generationConfig: { maxOutputTokens: 600 },
+        }),
+      }
+    );
 
     if (!r.ok) {
-      console.error("Anthropic API error", r.status, await r.text());
+      console.error("Gemini API error", r.status, await r.text());
       return res.status(502).json({ error: "Assistant is unavailable." });
     }
 
     const data = await r.json();
-    const reply = (data.content || [])
-      .filter((b) => b.type === "text")
-      .map((b) => b.text)
+    const parts =
+      (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    const reply = parts
+      .map((p) => p.text || "")
       .join("\n")
       .trim();
 
