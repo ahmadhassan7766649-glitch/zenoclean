@@ -219,3 +219,7 @@ details p{color:var(--muted);padding:0 0 18px}
 @media (max-width:1020px){.plans{grid-template-columns:1fr}.photo-split{grid-template-columns:1fr}}
 @media (max-width:560px){.check-panel ul{grid-template-columns:1fr}.check-panel{padding:22px}}
 .card img.crop-right{object-position:right center}
+
+.plan .price{display:flex;align-items:baseline;gap:6px;color:var(--ink)}
+.plan .price small{font:600 14px var(--font-body);color:var(--muted)}
+.plan .price b{font:800 34px var(--font-head);color:var(--blue)}

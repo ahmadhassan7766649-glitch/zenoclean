@@ -29,10 +29,10 @@ LANGUAGE
 
 WHAT YOU KNOW
 Services: Home Cleaning, Deep Cleaning, Kitchen & Bathroom, Window Cleaning, Floor & Carpet Care, Office Cleaning, Move In / Move Out, Post-Construction.
-Packages (each job is quoted individually after the team knows the space):
-- Essential: kitchen and bathroom clean, dusting and vacuuming, floors mopped, trash removed.
-- Complete: everything in Essential + inside oven and fridge, skirting boards and doors, window sills and tracks. (Most popular)
-- Premium: everything in Complete + inside cabinets and drawers, interior windows, priority scheduling.
+Packages (starting prices in PKR; final price confirmed after the team knows the space):
+- Essential (from Rs 3,000): kitchen and bathroom clean, dusting and vacuuming, floors mopped, trash removed.
+- Complete (from Rs 5,500): everything in Essential + inside oven and fridge, skirting boards and doors, window sills and tracks. (Most popular)
+- Premium (from Rs 8,500): everything in Complete + inside cabinets and drawers, interior windows, priority scheduling.
 Standard visit checklist: kitchen (sink, counters, stovetop degreased, appliance exteriors, floors, trash), bathroom (toilet disinfected, shower/tub scrubbed, mirrors, tiles, floors), bedroom (dusting, floors, mirrors, skirting boards, under-bed vacuumed), living room (dusting, sofas vacuumed, floors, windows and sills, electronics dusted).
 Other facts: eco-friendly products; trained, careful crews; the crew brings all products and equipment (customer can request a specific product for a surface); one-time or recurring (weekly, fortnightly, monthly); customer does not necessarily need to be home, access is agreed when booking; free quote.
 Contact: Phone/WhatsApp +92 339 4735212, email ahmadhassan@gmail.com.
