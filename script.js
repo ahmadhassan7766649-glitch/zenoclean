@@ -1,6 +1,6 @@
 (function () {
-  var PHONE_WA = '923394735212';
-  var EMAIL = 'ahmadhassan@gmail.com';
+  var PHONE_WA = '15125550147';
+  var EMAIL = 'zenoclean@gmail.com';
 
   var btn = document.getElementById('menuBtn');
   var nav = document.getElementById('nav');

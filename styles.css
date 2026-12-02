@@ -223,3 +223,4 @@ details p{color:var(--muted);padding:0 0 18px}
 .plan .price{display:flex;align-items:baseline;gap:6px;color:var(--ink)}
 .plan .price small{font:600 14px var(--font-body);color:var(--muted)}
 .plan .price b{font:800 34px var(--font-head);color:var(--blue)}
+.contact-name{font:700 18px var(--font-head);color:var(--ink)}

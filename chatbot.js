@@ -2,7 +2,7 @@
    It is loaded automatically by script.js (or add <script src="chatbot.js" defer></script> to index.html).
 */
 (function () {
-  var WA_NUMBER = "923394735212";
+  var WA_NUMBER = "15125550147";
   var API_URL = "/api/chat";
   var GREETING =
     "Hi! I'm the ZenoClean assistant. What kind of cleaning do you need?";
