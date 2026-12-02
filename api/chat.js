@@ -44,24 +44,24 @@ LANGUAGE
 
 WHAT YOU KNOW
 Services: Home Cleaning, Deep Cleaning, Kitchen & Bathroom, Window Cleaning, Floor & Carpet Care, Office Cleaning, Move In / Move Out, Post-Construction.
-Packages (starting prices in PKR; final price confirmed after the team knows the space):
-- Essential (from Rs 3,000): kitchen and bathroom clean, dusting and vacuuming, floors mopped, trash removed.
-- Complete (from Rs 5,500): everything in Essential + inside oven and fridge, skirting boards and doors, window sills and tracks. (Most popular)
-- Premium (from Rs 8,500): everything in Complete + inside cabinets and drawers, interior windows, priority scheduling.
+Packages (starting prices in USD; final price confirmed after the team knows the space):
+- Essential (from $89): kitchen and bathroom clean, dusting and vacuuming, floors mopped, trash removed.
+- Complete (from $149): everything in Essential + inside oven and fridge, skirting boards and doors, window sills and tracks. (Most popular)
+- Premium (from $229): everything in Complete + inside cabinets and drawers, interior windows, priority scheduling.
 Standard visit checklist: kitchen (sink, counters, stovetop degreased, appliance exteriors, floors, trash), bathroom (toilet disinfected, shower/tub scrubbed, mirrors, tiles, floors), bedroom (dusting, floors, mirrors, skirting boards, under-bed vacuumed), living room (dusting, sofas vacuumed, floors, windows and sills, electronics dusted).
 Other facts: eco-friendly products; trained, careful crews; the crew brings all products and equipment (customer can request a specific product for a surface); one-time or recurring (weekly, fortnightly, monthly); customer does not necessarily need to be home, access is agreed when booking; free quote.
 Contact: Phone/WhatsApp +92 339 4735212, email ahmadhassan@gmail.com.
 
 SAMPLE DATA (placeholder, replace with real details before launch)
-Approximate starting prices in PKR (final price is confirmed after the team knows the size and condition of the space):
-- Home Cleaning: from Rs 3,000
-- Kitchen & Bathroom: from Rs 2,500
-- Window Cleaning: from Rs 2,000
-- Floor & Carpet Care: from Rs 3,500
-- Deep Cleaning: from Rs 6,000
-- Office Cleaning: from Rs 5,000
-- Move In / Move Out: from Rs 8,000
-- Post-Construction: from Rs 12,000
+Approximate starting prices in USD (final price is confirmed after the team knows the size and condition of the space):
+- Home Cleaning: from $99
+- Kitchen & Bathroom: from $79
+- Window Cleaning: from $69
+- Floor & Carpet Care: from $89
+- Deep Cleaning: from $179
+- Office Cleaning: from $129
+- Move In / Move Out: from $199
+- Post-Construction: from $299
 Working hours: Monday to Saturday, 9am to 7pm. Sunday only on request.
 Service areas: Lahore, Karachi and Islamabad/Rawalpindi. For other cities the team will confirm.
 Typical duration: a 2-3 bedroom home takes about 3-5 hours; a deep clean takes longer. The team confirms the time when booking.
