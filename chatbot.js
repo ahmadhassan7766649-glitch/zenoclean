@@ -1,14 +1,13 @@
-/* ZenoClean chat widget. Ek hi file, koi library nahi chahiye.
-   index.html mein <script src="script.js"></script> ke baad add karein:
-   <script src="chatbot.js" defer></script>
+/* ZenoClean chat widget. Single file, no libraries needed.
+   It is loaded automatically by script.js (or add <script src="chatbot.js" defer></script> to index.html).
 */
 (function () {
   var WA_NUMBER = "923394735212";
   var API_URL = "/api/chat";
   var GREETING =
-    "Assalam o Alaikum! Main ZenoClean ka assistant hun. Aap ko kis qisam ki cleaning chahiye? / Hi! What kind of cleaning do you need?";
+    "Hi! I'm the ZenoClean assistant. What kind of cleaning do you need?";
 
-  // Colors: site ke brand colors (styles.css se). Agar rang alag ho to sirf ye 3 values badal dein
+  // Colors: the site's brand colors (from styles.css). To change the look, only edit these 3 values
   var C = { main: "#0e7f93", dark: "#0a5c6b", soft: "#f2fafa" };
 
   var css =
@@ -49,9 +48,9 @@
   win.setAttribute("role", "dialog");
   win.setAttribute("aria-label", "ZenoClean chat");
   win.innerHTML =
-    '<div class="zc-head"><div><b>ZenoClean</b><small>Free quote ke liye poochein</small></div><button class="zc-x" aria-label="Close chat">&times;</button></div>' +
+    '<div class="zc-head"><div><b>ZenoClean</b><small>Ask us for a free quote</small></div><button class="zc-x" aria-label="Close chat">&times;</button></div>' +
     '<div class="zc-body" aria-live="polite"></div>' +
-    '<form class="zc-form"><input class="zc-in" type="text" maxlength="500" placeholder="Apna message likhein..." aria-label="Message" autocomplete="off"><button class="zc-send" type="submit">Send</button></form>';
+    '<form class="zc-form"><input class="zc-in" type="text" maxlength="500" placeholder="Type your message..." aria-label="Message" autocomplete="off"><button class="zc-send" type="submit">Send</button></form>';
 
   document.body.appendChild(btn);
   document.body.appendChild(win);
@@ -75,13 +74,13 @@
 
   function addWhatsApp(summary) {
     var msg =
-      "Assalam o Alaikum, mujhe ZenoClean se quote chahiye.\n" + summary;
+      "Hello, I would like a quote from ZenoClean.\n" + summary;
     var a = document.createElement("a");
     a.className = "zc-wa";
     a.target = "_blank";
     a.rel = "noopener";
     a.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
-    a.textContent = "WhatsApp par quote bhejein";
+    a.textContent = "Send quote request on WhatsApp";
     body.appendChild(a);
     body.scrollTop = body.scrollHeight;
   }
@@ -128,15 +127,15 @@
         var reply = (data.reply || "").trim();
         var m = reply.match(/\[\[WA:\s*([\s\S]*?)\]\]/);
         var clean = reply.replace(/\[\[WA:[\s\S]*?\]\]/g, "").trim();
-        typing.textContent = clean || "Maazrat, dobara try karein.";
+        typing.textContent = clean || "Sorry, please try again.";
         history.push({ role: "assistant", content: clean || reply });
         if (m) addWhatsApp(m[1].trim());
       })
       .catch(function (err) {
         typing.textContent =
           err && err.message === "rate"
-            ? "Bohat zyada messages ho gaye. Thori dair baad dobara try karein, ya seedha WhatsApp par rabta karein."
-            : "Maazrat, abhi masla aa gaya. Aap seedha WhatsApp par rabta kar sakte hain.";
+            ? "Too many messages. Please try again in a little while, or contact us directly on WhatsApp."
+            : "Sorry, something went wrong. You can contact us directly on WhatsApp.";
         addWhatsApp("");
         history.pop();
       })

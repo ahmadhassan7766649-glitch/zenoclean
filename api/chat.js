@@ -1,5 +1,5 @@
 // api/chat.js  (Vercel serverless function)
-// API key sirf Vercel Environment Variable mein rahegi: GEMINI_API_KEY (Google AI Studio, free tier)
+// The API key lives only in a Vercel Environment Variable: GEMINI_API_KEY (Google AI Studio, free tier)
 
 // Models are tried in order; if one is not available (404) the next one is used.
 // To force a model, set GEMINI_MODEL in Vercel.
@@ -40,7 +40,7 @@ async function generate(apiKey, payload) {
 const SYSTEM_PROMPT = `You are the ZenoClean assistant on the ZenoClean website. ZenoClean is a professional cleaning company in Pakistan.
 
 LANGUAGE
-- Reply in the language the customer writes in: English, Urdu script, or Roman Urdu (e.g. "aap ko kis qisam ki cleaning chahiye?"). If they mix, mix naturally. Keep replies short (2-4 sentences), friendly and polite.
+- Always reply in clear, friendly English. Only if the customer writes in another language (for example Urdu), reply in that language. Keep replies short (2-4 sentences) and polite.
 
 WHAT YOU KNOW
 Services: Home Cleaning, Deep Cleaning, Kitchen & Bathroom, Window Cleaning, Floor & Carpet Care, Office Cleaning, Move In / Move Out, Post-Construction.
